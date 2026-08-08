@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>StockPulse — Market Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="logo">↗</span> StockPulse</div><div class="status"><span class="dot"></span><span id="mode">Demo data</span><button id="refresh">Refresh</button></div></header>
+<main class="container">
+  <section class="hero"><div><p class="eyebrow">MARKET DASHBOARD</p><h1>Track your market.</h1><p class="sub">A Java Spring Boot stock tracker with watchlist, live API support and interactive charts.</p></div><div class="search"><input id="symbol" placeholder="Add symbol e.g. TCS:NSE"><button id="add">+ Add</button></div></section>
+  <section class="cards" id="cards"></section>
+  <section class="grid">
+    <div class="panel chart-panel"><div class="panel-head"><div><h2>Price history</h2><p id="selected">RELIANCE:NSE · 30 sessions</p></div><select id="chartSelect"></select></div><canvas id="chart"></canvas></div>
+    <div class="panel"><div class="panel-head"><div><h2>Watchlist</h2><p>Saved in your browser</p></div></div><div id="watchlist"></div></div>
+  </section>
+  <p class="foot">Educational project • Not financial advice • API key is read from <code>TWELVE_DATA_API_KEY</code></p>
+</main>
+<script src="/js/app.js"></script>
+</body></html>
