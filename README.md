@@ -1,96 +1,107 @@
-# StockPulse — Java Stock Market Tracker
+# StockPulse 3D — Stock Market Tracker
 
-A portfolio-ready stock market tracker built with **Java 17 + Spring Boot + HTML/CSS/JavaScript**.
+A Java 17 + Spring Boot stock market tracker with a cinematic 3D-inspired UI, smart company-name search, watchlist, price history and optional Twelve Data live quotes.
 
-## Features
-- Stock dashboard and watchlist
-- Add any symbol (examples: `TCS:NSE`, `RELIANCE:NSE`, `AAPL`)
-- Interactive 30-session price chart
-- Responsive dark UI
-- Browser localStorage watchlist
-- Optional live quotes using Twelve Data API
-- Demo data fallback so the app runs without an API key
-- REST API endpoints for stocks and history
+## Highlights
 
-## Tech stack
-- Java 17
-- Spring Boot 3.5
-- Maven
-- REST API
-- Chart.js
-- HTML5 / CSS3 / JavaScript
+- Cursor-follow light and floating particle animation
+- 3D card tilt and animated selected-stock highlighting
+- Animated market orb that reacts to the pointer
+- Search by **company name or ticker**
+- Fuzzy demo search, so inputs such as `Tata Steel` and common small typos can resolve to `TATASTEEL:NSE`
+- Twelve Data `symbol_search` integration when `TWELVE_DATA_API_KEY` is configured
+- Unknown symbols and emoji/random input are rejected
+- No generated price is returned for an unknown ticker
+- Click a stock card/watchlist row to focus its chart
+- Automatic quote refresh when live API mode is enabled
+- Responsive mobile UI and reduced-motion support
+- JUnit tests for invalid ticker handling
 
 ## Run locally
-Prerequisites: JDK 17+ and Maven 3.9+.
 
-```bash
+Java 17 and Maven are required.
+
+```powershell
 mvn clean test
 mvn spring-boot:run
 ```
-Open `http://localhost:8080`.
+
+Open:
+
+```text
+http://localhost:8080
+```
 
 ## Live market data
-Create a Twelve Data API key and set it as an environment variable:
 
-Windows PowerShell:
-```powershell
-$env:TWELVE_DATA_API_KEY="YOUR_KEY"
-mvn spring-boot:run
-```
+The app works in a safe demo mode without an API key. For real market quotes and provider-backed company search, configure the environment variable:
 
-Linux/macOS:
-```bash
-export TWELVE_DATA_API_KEY=YOUR_KEY
-mvn spring-boot:run
-```
-
-Without the key, the project automatically uses clearly labeled demo data.
-
-## API
-- `GET /api/stocks?symbols=RELIANCE:NSE,TCS:NSE`
-- `GET /api/history/RELIANCE:NSE`
-
-## Docker
-```bash
-docker build -t stock-market-tracker .
-docker run -p 8080:8080 -e TWELVE_DATA_API_KEY=YOUR_KEY stock-market-tracker
-```
-
-## Deploy on Render
-1. Push this repository to GitHub.
-2. Create a new **Web Service** on Render and connect the repository.
-3. Runtime: Docker.
-4. Add environment variable `TWELVE_DATA_API_KEY`.
-5. Deploy. The application reads Render's `PORT` automatically.
-
-## GitHub
-```bash
-git init
-git add .
-git commit -m "Initial StockPulse stock market tracker"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/stock-market-tracker.git
-git push -u origin main
-```
-
-## Project structure
 ```text
-stock-market-tracker/
-├── src/main/java/com/stocktracker/
-│   ├── controller/StockController.java
-│   ├── model/PricePoint.java
-│   ├── model/Stock.java
-│   ├── service/StockService.java
-│   └── StockMarketTrackerApplication.java
-├── src/main/resources/
-│   ├── static/index.html
-│   ├── static/css/style.css
-│   ├── static/js/app.js
-│   └── application.properties
-├── Dockerfile
-├── .gitignore
-├── pom.xml
-└── README.md
+TWELVE_DATA_API_KEY=your_key_here
 ```
 
-> Educational project only. Market data can be delayed and is not financial advice.
+The application reads the key from `application.properties` and does not hard-code it.
+
+Twelve Data provides `/symbol_search` for matching company/ticker queries and `/quote` for current quote data. Availability and data freshness depend on your Twelve Data plan. See the official documentation for current limits.
+
+## Example searches
+
+```text
+Tata Steel
+Tata Steel Limited
+TCS
+Reliance
+Infosys
+AAPL
+MSFT
+```
+
+In demo mode, the built-in catalogue includes:
+
+- TATASTEEL:NSE
+- TATAMOTORS:NSE
+- TCS:NSE
+- RELIANCE:NSE
+- INFY:NSE
+- HDFCBANK:NSE
+- ICICIBANK:NSE
+- SBIN:NSE
+- ITC:NSE
+- LT:NSE
+- HINDUNILVR:NSE
+- AAPL
+- MSFT
+- GOOGL
+- TSLA
+- AMZN
+
+## Deployment
+
+The project includes a `Dockerfile` and is suitable for deployment on Render or another Docker-capable platform.
+
+Do not commit API keys to GitHub. Store `TWELVE_DATA_API_KEY` in the deployment platform's environment-variable/secret settings.
+
+## Disclaimer
+
+Educational project. Stock prices and market data are informational and are not financial advice.
+
+
+## New account and AI features
+
+- Session-based login/register/logout with BCrypt password hashing.
+- H2-backed user store for local/demo deployments. For production, use a managed PostgreSQL database via `DB_URL`, `DB_USER`, and `DB_PASSWORD`.
+- Authenticated stock APIs.
+- Market Copilot chatbot.
+- Optional OpenAI Responses API integration using `OPENAI_API_KEY` and `OPENAI_MODEL`.
+- The Copilot is intentionally an educational decision-support feature; it does not make personalized buy/sell recommendations.
+- If `OPENAI_API_KEY` is not configured, a deterministic market-analysis fallback keeps the feature usable.
+
+### Environment variables
+
+`TWELVE_DATA_API_KEY` — optional market-data key.
+
+`OPENAI_API_KEY` — optional AI key. Keep this secret and configure it only in your deployment environment.
+
+`OPENAI_MODEL` — optional OpenAI model name; defaults to `gpt-5`.
+
+For Render, configure secrets in the service's Environment Variables instead of committing them to GitHub.

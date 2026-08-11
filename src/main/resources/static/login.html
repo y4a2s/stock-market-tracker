@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockPulse — Login</title>
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+  <div class="auth-bg"><span></span><span></span><span></span></div>
+  <main class="auth-shell">
+    <section class="auth-card">
+      <div class="auth-brand"><span class="auth-logo">↗</span><strong>Stock<span>Pulse</span></strong></div>
+      <div class="auth-copy">
+        <p class="eyebrow">PRIVATE MARKET WORKSPACE</p>
+        <h1 id="authTitle">Welcome back</h1>
+        <p id="authSubtitle">Log in to your personalized stock dashboard.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="active" type="button">Login</button>
+        <button id="registerTab" type="button">Create account</button>
+      </div>
+
+      <form id="authForm">
+        <div id="nameField" class="field hidden">
+          <label for="name">Full name</label>
+          <input id="name" maxlength="80" autocomplete="name" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" maxlength="190" autocomplete="email" required placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" minlength="8" maxlength="72" autocomplete="current-password" required placeholder="At least 8 characters">
+        </div>
+        <div id="authError" class="auth-error" role="alert"></div>
+        <button id="authSubmit" class="auth-submit" type="submit">Login to StockPulse</button>
+      </form>
+
+      <p class="auth-note">Your password is stored as a BCrypt hash. Never share your password or API keys.</p>
+    </section>
+  </main>
+  <script src="/js/login.js"></script>
+</body>
+</html>

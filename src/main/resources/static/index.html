@@ -1,22 +1,135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>StockPulse — Market Tracker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StockPulse 3D stock market tracker">
+  <title>StockPulse 3D — Market Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<header class="topbar"><div class="brand"><span class="logo">↗</span> StockPulse</div><div class="status"><span class="dot"></span><span id="mode">Demo data</span><button id="refresh">Refresh</button></div></header>
-<main class="container">
-  <section class="hero"><div><p class="eyebrow">MARKET DASHBOARD</p><h1>Track your market.</h1><p class="sub">A Java Spring Boot stock tracker with watchlist, live API support and interactive charts.</p></div><div class="search"><input id="symbol" placeholder="Add symbol e.g. TCS:NSE"><button id="add">+ Add</button></div></section>
-  <section class="cards" id="cards"></section>
-  <section class="grid">
-    <div class="panel chart-panel"><div class="panel-head"><div><h2>Price history</h2><p id="selected">RELIANCE:NSE · 30 sessions</p></div><select id="chartSelect"></select></div><canvas id="chart"></canvas></div>
-    <div class="panel"><div class="panel-head"><div><h2>Watchlist</h2><p>Saved in your browser</p></div></div><div id="watchlist"></div></div>
-  </section>
-  <p class="foot">Educational project • Not financial advice • API key is read from <code>TWELVE_DATA_API_KEY</code></p>
-</main>
-<script src="/js/app.js"></script>
-</body></html>
+  <div class="cursor-light" id="cursorLight"></div>
+  <div class="particle-field" id="particleField" aria-hidden="true"></div>
+  <div class="scene-glow glow-one"></div>
+  <div class="scene-glow glow-two"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">↗</span>
+      <span>Stock<span>Pulse</span></span>
+    </div>
+    <div class="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="mode">Connecting…</span>
+      <span id="userBadge" class="user-badge">Guest</span>
+      <button id="refresh" class="ghost-btn" type="button">Refresh</button>
+      <button id="logout" class="ghost-btn" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">3D MARKET COMMAND CENTER</p>
+        <h1>Track the market.<br><span>Feel the movement.</span></h1>
+        <p class="sub">Search by company name or ticker, explore animated stock cards and follow price movement without fake quotes for unknown symbols.</p>
+        <div class="trust-row">
+          <span>● Smart search</span>
+          <span>● Live API ready</span>
+          <span>● Invalid input blocked</span>
+          <span>● Auto refresh</span>
+        </div>
+      </div>
+
+      <div class="hero-orb" id="heroOrb" aria-label="Animated market visualization">
+        <div class="orb-ring ring-one"></div>
+        <div class="orb-ring ring-two"></div>
+        <div class="orb-ring ring-three"></div>
+        <div class="orb-core"><span>₹</span><small>MARKET</small></div>
+        <div class="orb-ticker ticker-a">+2.41%</div>
+        <div class="orb-ticker ticker-b">LIVE</div>
+        <div class="orb-ticker ticker-c">NSE</div>
+      </div>
+    </section>
+
+    <section class="search-panel" id="searchPanel" aria-label="Search for a stock">
+      <div class="search-copy">
+        <span class="search-icon">⌕</span>
+        <div>
+          <label for="symbol">Search company or ticker</label>
+          <p>Try “Tata Steel”, “TCS”, “Reliance” or “AAPL”</p>
+        </div>
+      </div>
+
+      <div class="search-controls">
+        <input id="symbol" autocomplete="off" spellcheck="false"
+               placeholder="Search a company name or stock ticker…"
+               aria-describedby="searchHelp" aria-controls="suggestions" aria-autocomplete="list">
+        <button id="add" type="button">Add selected stock</button>
+      </div>
+
+      <div id="suggestions" class="suggestions" role="listbox" aria-label="Stock suggestions"></div>
+      <p id="searchHelp" class="search-help">Company-name search uses market-data symbol search when an API key is configured. Demo mode uses a verified built-in catalogue.</p>
+      <div id="error" class="error-message" role="alert" aria-live="polite"></div>
+    </section>
+
+    <section class="cards" id="cards" aria-live="polite"></section>
+
+    <section class="grid">
+      <div class="panel chart-panel" id="chartPanel">
+        <div class="panel-head">
+          <div>
+            <h2>Price history</h2>
+            <p id="selected">Select a stock to inspect its movement</p>
+          </div>
+          <label class="select-wrap">
+            <span class="sr-only">Chart stock</span>
+            <select id="chartSelect"></select>
+          </label>
+        </div>
+        <div class="chart-status" id="chartStatus">Loading chart…</div>
+        <canvas id="chart"></canvas>
+      </div>
+
+      <div class="panel watch-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Watchlist</h2>
+            <p>Click any stock to focus it</p>
+          </div>
+          <span class="live-chip" id="trackingChip">TRACKING</span>
+        </div>
+        <div id="watchlist"></div>
+      </div>
+    </section>
+
+    <section class="copilot-panel" id="copilotPanel" aria-label="Market Copilot">
+      <div class="copilot-head">
+        <div>
+          <p class="eyebrow">AI MARKET COPILOT</p>
+          <h2>Ask about the selected stock</h2>
+          <p>Get educational analysis of price movement and risk. It will not make a personal buy/sell decision for you.</p>
+        </div>
+        <span class="ai-chip">AI READY</span>
+      </div>
+      <div class="chat-messages" id="chatMessages" aria-live="polite">
+        <div class="chat-bubble assistant">Hi! Select a stock and ask me about momentum, risk, or what the latest price movement means.</div>
+      </div>
+      <div class="chat-controls">
+        <label class="sr-only" for="chatInput">Ask Market Copilot</label>
+        <input id="chatInput" maxlength="800" placeholder="e.g. Should I invest in Tata Steel?" autocomplete="off">
+        <button id="chatSend" type="button">Ask Copilot</button>
+      </div>
+      <p class="chat-disclaimer">Educational information only — not personalized financial advice.</p>
+    </section>
+
+    <footer class="foot">Educational project • Not financial advice • Unknown symbols never receive generated prices.</footer>
+  </main>
+
+  <script src="/js/auth-guard.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
